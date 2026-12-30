@@ -65,6 +65,10 @@ fun ChooseKmiDialogMiuix(
                     placeholder = { Text(stringResource(R.string.kmi_manual_hint)) },
                     singleLine = true,
                 )
+                Text(
+                    text = stringResource(R.string.kmi_source_summary),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
                 if (supportedKMIs.isNotEmpty()) {
                     LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                         items(supportedKMIs) { kmi ->

@@ -1864,6 +1864,7 @@
     <string name="kmi_manual_entry">KMI</string>
     <string name="kmi_manual_hint">android15-6.6</string>
     <string name="kmi_manual_empty">No supported KMI list is available. Enter the KMI for the kernel image.</string>
+    <string name="kmi_source_summary">Includes stable Google Android common GKI branches. Select the KMI that matches the kernel image.</string>
     <string name="kernel_tuning_tagline">Tune the kernel to your will</string>
     <string name="kernel_tuning_locked_title">Locked</string>
     <string name="kernel_tuning_locked_summary">Install KazeSU to unlock kernel tuning</string>

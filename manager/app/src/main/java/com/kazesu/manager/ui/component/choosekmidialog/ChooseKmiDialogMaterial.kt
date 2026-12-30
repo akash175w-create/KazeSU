@@ -85,6 +85,10 @@ fun ChooseKmiDialogMaterial(
                     placeholder = { Text(stringResource(R.string.kmi_manual_hint)) },
                     singleLine = true,
                 )
+                Text(
+                    text = stringResource(R.string.kmi_source_summary),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
                 if (supportedKMIs.isNotEmpty()) {
                     SegmentedColumn(
                         content = supportedKMIs.map { kmi ->

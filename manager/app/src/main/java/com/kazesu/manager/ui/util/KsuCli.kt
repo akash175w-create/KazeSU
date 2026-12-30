@@ -768,8 +768,27 @@ suspend fun getSupportedKmis(): List<String> = withContext(Dispatchers.IO) {
     val shell = getRootShell()
     val cmd = "boot-info supported-kmis"
     val out = shell.newJob().add("${getKsuDaemonPath()} $cmd").to(ArrayList(), null).exec().out
-    out.filter { it.isNotBlank() }.map { it.trim() }
+    val reportedByDevice = out.asSequence()
+        .map(String::trim)
+        .filter { KMI_FORMAT.matches(it) }
+        .toList()
+    (reportedByDevice + GOOGLE_GKI_KMIS).distinct()
 }
+
+// Fallback KMI branch names from Google's android/common repository. Keep the
+// list limited to stable GKI branches (5.10 and newer); 5.4 is not GKI.
+private val GOOGLE_GKI_KMIS = listOf(
+    "android12-5.10",
+    "android13-5.10",
+    "android13-5.15",
+    "android14-5.15",
+    "android14-6.1",
+    "android15-6.6",
+    "android16-6.12",
+    "android17-6.18",
+)
+
+private val KMI_FORMAT = Regex("android[0-9]+-[0-9]+\\.[0-9]+")
 
 suspend fun isAbDevice(): Boolean = withContext(Dispatchers.IO) {
     val shell = getRootShell()
