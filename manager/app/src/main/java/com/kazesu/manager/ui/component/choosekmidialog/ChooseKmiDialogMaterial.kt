@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -37,7 +39,8 @@ fun ChooseKmiDialogMaterial(
         value = getCurrentKmi()
     }
 
-    val selectedKmi = remember(currentKmi) { mutableStateOf(currentKmi) }
+    val selectedKmi = rememberSaveable(currentKmi) { mutableStateOf(currentKmi) }
+    val isManualKmiValid = selectedKmi.value.matches(Regex("android[0-9]+-[0-9]+\\.[0-9]+"))
 
     AlertDialog(
         onDismissRequest = {
@@ -50,7 +53,7 @@ fun ChooseKmiDialogMaterial(
                     onSelected(selectedKmi.value)
                     onDismissRequest()
                 },
-                enabled = supportedKMIs.contains(selectedKmi.value)
+                enabled = supportedKMIs.contains(selectedKmi.value) || isManualKmiValid
             ) {
                 Text(stringResource(id = R.string.confirm))
             }
@@ -73,18 +76,35 @@ fun ChooseKmiDialogMaterial(
             )
         },
         text = {
-            SegmentedColumn(
-                content = supportedKMIs.map { kmi ->
-                    {
-                        SegmentedRadioItem(
-                            title = kmi,
-                            summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
-                            selected = selectedKmi.value == kmi,
-                            onClick = { selectedKmi.value = kmi }
-                        )
-                    }
+            Column {
+                OutlinedTextField(
+                    value = selectedKmi.value,
+                    onValueChange = { selectedKmi.value = it.trim() },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    label = { Text(stringResource(R.string.kmi_manual_entry)) },
+                    placeholder = { Text(stringResource(R.string.kmi_manual_hint)) },
+                    singleLine = true,
+                )
+                if (supportedKMIs.isNotEmpty()) {
+                    SegmentedColumn(
+                        content = supportedKMIs.map { kmi ->
+                            {
+                                SegmentedRadioItem(
+                                    title = kmi,
+                                    summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
+                                    selected = selectedKmi.value == kmi,
+                                    onClick = { selectedKmi.value = kmi }
+                                )
+                            }
+                        }
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.kmi_manual_empty),
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
-            )
+            }
         }
     )
 }

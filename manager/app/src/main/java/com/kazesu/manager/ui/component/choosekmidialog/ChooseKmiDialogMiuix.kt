@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
@@ -42,6 +45,7 @@ fun ChooseKmiDialogMiuix(
         value = getCurrentKmi()
     }
     val currentSelection = rememberSaveable(currentKmi) { mutableStateOf(currentKmi) }
+    val isManualKmiValid = currentSelection.value.matches(Regex("android[0-9]+-[0-9]+\\.[0-9]+"))
     OverlayDialog(
         show = show,
         title = stringResource(R.string.select_kmi),
@@ -53,20 +57,35 @@ fun ChooseKmiDialogMiuix(
         insideMargin = DpSize(0.dp, 24.dp),
         content = {
             Column(modifier = Modifier.heightIn(max = 500.dp)) {
-                LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
-                    items(supportedKMIs) { kmi ->
-                        CheckboxPreference(
-                            title = kmi,
-                            summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
-                            insideMargin = PaddingValues(horizontal = 30.dp, vertical = 16.dp),
-                            checkboxLocation = CheckboxLocation.End,
-                            checked = currentSelection.value == kmi,
-                            holdDownState = currentSelection.value == kmi,
-                            onCheckedChange = { _ ->
-                                currentSelection.value = kmi
-                            }
-                        )
+                OutlinedTextField(
+                    value = currentSelection.value,
+                    onValueChange = { currentSelection.value = it.trim() },
+                    modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(),
+                    label = { Text(stringResource(R.string.kmi_manual_entry)) },
+                    placeholder = { Text(stringResource(R.string.kmi_manual_hint)) },
+                    singleLine = true,
+                )
+                if (supportedKMIs.isNotEmpty()) {
+                    LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                        items(supportedKMIs) { kmi ->
+                            CheckboxPreference(
+                                title = kmi,
+                                summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
+                                insideMargin = PaddingValues(horizontal = 30.dp, vertical = 16.dp),
+                                checkboxLocation = CheckboxLocation.End,
+                                checked = currentSelection.value == kmi,
+                                holdDownState = currentSelection.value == kmi,
+                                onCheckedChange = { _ ->
+                                    currentSelection.value = kmi
+                                }
+                            )
+                        }
                     }
+                } else {
+                    Text(
+                        text = stringResource(R.string.kmi_manual_empty),
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -83,7 +102,7 @@ fun ChooseKmiDialogMiuix(
                     )
                     Spacer(modifier = Modifier.width(20.dp))
                     TextButton(
-                        enabled = supportedKMIs.contains(currentSelection.value),
+                        enabled = supportedKMIs.contains(currentSelection.value) || isManualKmiValid,
                         onClick = {
                             onSelected(currentSelection.value)
                             onDismissRequest()
