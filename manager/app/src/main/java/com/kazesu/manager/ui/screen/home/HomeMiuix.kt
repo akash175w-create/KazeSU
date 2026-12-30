@@ -579,7 +579,7 @@ private fun SupportLinks(
                     tint = colorScheme.onBackground,
                 )
             },
-            onClick = { onOpenUrl("https://t.me/ICONSOHAN") },
+            onClick = { onOpenUrl("https://t.me/blazemvp69") },
         )
         ArrowPreference(
             title = stringResource(R.string.home_learn_kernelsu),

@@ -264,7 +264,9 @@ fun InstallScreen(
                                     Route.Flash(
                                         FlashIt.FlashBoot(
                                             boot = patched.uri,
-                                            lkm = LkmSelection.KmiNone,
+                                            // ksud needs the KMI that belongs to the image
+                                            // being patched, which may differ from the device.
+                                            lkm = LkmSelection.KmiString(patched.kmi),
                                             ota = false,
                                         )
                                     )

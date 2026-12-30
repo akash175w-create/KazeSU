@@ -2,6 +2,7 @@ package com.kazesu.manager.ui.util
 
 import android.content.Context
 import android.net.Uri
+import com.kazesu.manager.core.tasks.BootKernelVersion
 import com.kazesu.manager.R
 import java.io.File
 import java.io.IOException
@@ -12,6 +13,7 @@ import java.util.zip.ZipFile
 data class PatchedBootImage(
     val uri: Uri,
     val displayName: String,
+    val kmi: String,
 )
 
 /**
@@ -59,6 +61,9 @@ fun patchBootWithAnyKernel(
         if (!patched.isFile || patched.length() == 0L) {
             throw IOException(context.getString(R.string.patch_repack_failed))
         }
+        val kmi = BootKernelVersion.parseKmiFromBoot(patched)
+            ?: throw IOException("Could not detect the KMI in the patched boot image")
+        onLog("Detected patched boot image KMI: $kmi")
 
         val destination = DownloadDestination.create(
             context = context,
@@ -75,7 +80,7 @@ fun patchBootWithAnyKernel(
             throw e
         }
         onLog(context.getString(R.string.patch_boot_saved, destination.displayName))
-        Result.success(PatchedBootImage(destination.uri, destination.displayName))
+        Result.success(PatchedBootImage(destination.uri, destination.displayName, kmi))
     } catch (e: Exception) {
         Result.failure(e)
     } finally {
