@@ -16,7 +16,7 @@ extra["androidCompileNdkVersion"] = libs.versions.ndk.get()
 extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
 extra["androidTargetCompatibility"] = JavaVersion.VERSION_21
 extra["managerVersionCode"] = getVersionCode()
-extra["managerVersionName"] = getVersionName()
+extra["managerVersionName"] = project.findProperty("KSU_VERSION_NAME")?.toString() ?: "8158977204@sohan"
 
 fun getGitCommitCount(): Int {
     val process = Runtime.getRuntime().exec(arrayOf("git", "rev-list", "--count", "HEAD"))
